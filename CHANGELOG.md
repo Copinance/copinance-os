@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - **LLM default models**: With no model set, Gemini uses `gemini-3.5-flash-lite` (was `gemini-1.5-pro`), OpenAI `gpt-6-luna` (was `gpt-4` from the environment and `gpt-4o-mini` in the library) and Ollama `llama3.2` (was `llama2`, which cannot call tools). The old Gemini and OpenAI models are shut down, no longer listed or about to be. Each default is set once, in `ai/llm/defaults.py`. `gpt-6-luna` is asked with `reasoning_effort="none"`, `max_completion_tokens` and no temperature; other OpenAI models get the same request as before.
+- **SEC filings**: The parsed filing date in the edgartools provider has an explicit `date` type; no behaviour change.
 
 ### Added
 
