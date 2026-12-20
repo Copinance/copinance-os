@@ -108,7 +108,8 @@ def _filing_date_to_date(filing_date: Any) -> date | None:
         parsed = pd.Timestamp(filing_date)
         if pd.isna(parsed):
             return None
-        return parsed.date()
+        day: date = parsed.date()
+        return day
     except Exception:
         return None
 
