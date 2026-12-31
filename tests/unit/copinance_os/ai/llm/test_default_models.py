@@ -6,6 +6,8 @@ from copinance_os.ai.llm import defaults
 from copinance_os.ai.llm.config_loader import load_llm_config_from_env
 from copinance_os.ai.llm.providers.factory import LLMProviderFactory
 
+pytestmark = pytest.mark.unit
+
 
 @pytest.mark.parametrize(
     ("provider", "expected"),

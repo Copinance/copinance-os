@@ -9,6 +9,8 @@ import pytest
 from copinance_os.ai.llm.defaults import DEFAULT_OPENAI_MODEL
 from copinance_os.ai.llm.providers.openai import OpenAIProvider
 
+pytestmark = pytest.mark.unit
+
 GENERATION_KEYS = {"temperature", "max_tokens", "max_completion_tokens", "reasoning_effort"}
 
 

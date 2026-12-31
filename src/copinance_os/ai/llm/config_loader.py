@@ -16,6 +16,34 @@ from copinance_os.ai.llm.defaults import (
 )
 
 
+def _provider_settings_from_env(provider: str) -> dict[str, Any]:
+    """Read the key, model and URL that belong to one provider (lowercase name)."""
+    if provider == "gemini":
+        return {
+            "api_key": os.getenv("COPINANCEOS_GEMINI_API_KEY"),
+            "model": os.getenv("COPINANCEOS_GEMINI_MODEL", DEFAULT_GEMINI_MODEL),
+        }
+    if provider == "openai":
+        base_url = os.getenv("COPINANCEOS_OPENAI_BASE_URL")
+        return {
+            "api_key": os.getenv("COPINANCEOS_OPENAI_API_KEY"),
+            "model": os.getenv("COPINANCEOS_OPENAI_MODEL", DEFAULT_OPENAI_MODEL),
+            "base_url": base_url,
+            "provider_config": {"base_url": base_url} if base_url else {},
+        }
+    if provider == "ollama":
+        return {
+            "base_url": os.getenv("COPINANCEOS_OLLAMA_BASE_URL", "http://localhost:11434"),
+            "model": os.getenv("COPINANCEOS_OLLAMA_MODEL", DEFAULT_OLLAMA_MODEL),
+        }
+    if provider == "anthropic":
+        return {
+            "api_key": os.getenv("COPINANCEOS_ANTHROPIC_API_KEY"),
+            "model": os.getenv("COPINANCEOS_ANTHROPIC_MODEL", DEFAULT_ANTHROPIC_MODEL),
+        }
+    return {}
+
+
 def load_llm_config_from_env() -> LLMConfig | None:
     """Load LLM configuration from environment variables.
 
@@ -58,25 +86,6 @@ def load_llm_config_from_env() -> LLMConfig | None:
     if not has_llm_config:
         return None
 
-    # Extract provider-specific config
-    api_key: str | None = None
-    model: str | None = None
-    base_url: str | None = None
-
-    if provider_lower == "gemini":
-        api_key = os.getenv("COPINANCEOS_GEMINI_API_KEY")
-        model = os.getenv("COPINANCEOS_GEMINI_MODEL", DEFAULT_GEMINI_MODEL)
-    elif provider_lower == "openai":
-        api_key = os.getenv("COPINANCEOS_OPENAI_API_KEY")
-        model = os.getenv("COPINANCEOS_OPENAI_MODEL", DEFAULT_OPENAI_MODEL)
-        base_url = os.getenv("COPINANCEOS_OPENAI_BASE_URL")
-    elif provider_lower == "ollama":
-        base_url = os.getenv("COPINANCEOS_OLLAMA_BASE_URL", "http://localhost:11434")
-        model = os.getenv("COPINANCEOS_OLLAMA_MODEL", DEFAULT_OLLAMA_MODEL)
-    elif provider_lower == "anthropic":
-        api_key = os.getenv("COPINANCEOS_ANTHROPIC_API_KEY")
-        model = os.getenv("COPINANCEOS_ANTHROPIC_MODEL", DEFAULT_ANTHROPIC_MODEL)
-
     # Parse execution_type:provider mapping
     execution_type_providers: dict[str, str] = {}
     mapping_str = os.getenv("COPINANCEOS_LLM_PROVIDERS")
@@ -102,18 +111,21 @@ def load_llm_config_from_env() -> LLMConfig | None:
         except ValueError:
             max_tokens = None
 
-    # Build provider_config for any additional provider-specific settings
-    provider_config: dict[str, Any] = {}
-    if provider_lower == "openai" and base_url:
-        provider_config["base_url"] = base_url
+    additional_providers = {
+        name: LLMConfig(
+            provider=name,
+            temperature=temperature,
+            max_tokens=max_tokens,
+            **_provider_settings_from_env(name),
+        )
+        for name in {n.lower() for n in execution_type_providers.values()} - {provider_lower}
+    }
 
     return LLMConfig(
         provider=provider,
-        api_key=api_key,
-        model=model,
-        base_url=base_url,
         temperature=temperature,
         max_tokens=max_tokens,
         execution_type_providers=execution_type_providers,
-        provider_config=provider_config,
+        additional_providers=additional_providers,
+        **_provider_settings_from_env(provider_lower),
     )

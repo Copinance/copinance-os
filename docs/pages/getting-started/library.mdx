@@ -194,10 +194,13 @@ llm_config = LLMConfig(
     max_tokens=4096,
     base_url=None,                # Ollama base URL, or optional OpenAI-compatible API base
     text_streaming_mode="auto",   # "auto" | "native" | "buffered" — see LLM text streaming below
-    execution_type_providers={},  # e.g. {"question_driven_analysis": "gemini"}
+    execution_type_providers={},  # e.g. {"question_driven_analysis": "openai"}
+    additional_providers={},      # e.g. {"openai": LLMConfig(provider="openai", api_key="...")}
     provider_config={},           # e.g. {"disable_native_text_stream": True}
 )
 ```
+
+`api_key`, `model`, `base_url` and `provider_config` belong to `provider` alone. When `execution_type_providers` names another provider, give its settings in `additional_providers`; without them it gets its default model and no key.
 
 See [Configuration](configuration) for provider-specific details and environment variables used by the CLI.
 

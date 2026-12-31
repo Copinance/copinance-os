@@ -65,7 +65,7 @@ COPINANCEOS_ANTHROPIC_API_KEY=sk-ant-...
 
 The Anthropic adapter uses native tool use. Plain **`generate_text_stream`** is **buffered** (no native token stream yet); question-driven **`generate_with_tools`** still streams synthesis deltas when the loop emits them.
 
-**Per-execution-type provider (optional):** `COPINANCEOS_LLM_PROVIDERS=instrument_analysis:ollama,question_driven_analysis:gemini` maps job `execution_type` to a provider name. Temperature / max tokens: `COPINANCEOS_LLM_TEMPERATURE` (default `0.7`), `COPINANCEOS_LLM_MAX_TOKENS`.
+**Per-execution-type provider (optional):** `COPINANCEOS_LLM_PROVIDERS=instrument_analysis:ollama,question_driven_analysis:gemini` maps job `execution_type` to a provider name. Each provider named there uses its own `COPINANCEOS_<PROVIDER>_*` key, model and URL. Temperature / max tokens: `COPINANCEOS_LLM_TEMPERATURE` (default `0.7`), `COPINANCEOS_LLM_MAX_TOKENS`.
 
 ### Ollama (Local)
 
