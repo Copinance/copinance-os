@@ -35,6 +35,7 @@ class LLMProviderFactory:
         Args:
             provider_name: Name of the provider (e.g., "gemini", "ollama", "openai")
             llm_config: LLM configuration. If None, provider-specific defaults will be used.
+                When its main provider is another one, `LLMConfig.for_provider` picks the settings.
             **override_kwargs: Override any configuration values
 
         Returns:
@@ -56,6 +57,7 @@ class LLMProviderFactory:
         disable_native_text_stream = override_kwargs.get("disable_native_text_stream")
 
         if llm_config:
+            llm_config = llm_config.for_provider(provider_name)
             # Use config values if not overridden
             if api_key is None:
                 api_key = llm_config.api_key
