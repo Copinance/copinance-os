@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **LLM default models**: With no model set, Gemini uses `gemini-3.5-flash-lite` (was `gemini-1.5-pro`), OpenAI `gpt-6-luna` (was `gpt-4` from the environment and `gpt-4o-mini` in the library) and Ollama `llama3.2` (was `llama2`, which cannot call tools). The old Gemini and OpenAI models are shut down, no longer listed or about to be. Each default is set once, in `ai/llm/defaults.py`. `gpt-6-luna` is asked with `reasoning_effort="none"`, `max_completion_tokens` and no temperature; other OpenAI models get the same request as before.
+
 ### Added
 
 - **Engine — fact injection + null providers**: `MarketFacts`, `FactBasedMarketProvider`, `FactBasedMacroProvider`, and fail-closed `Null*DataProvider` types (`data/providers/facts.py`) for in-process computational use without vendor network I/O. Public exports from `copinance_os` / `data.providers`. New `create_engine_container()` helper. Optional `COPINANCE_USE_MARKET_FACTS` gate (`market_facts.py`) refuses covered YFinance quote/historical/option_chain fetches when a host already owns those observations. Unit tests under `tests/unit/data/`.

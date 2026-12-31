@@ -22,6 +22,7 @@ except ImportError:
 # Alias for optional dependency (tests patch this name; None when openai is not installed).
 AsyncOpenAI: type[Any] | None = _AsyncOpenAI
 
+from copinance_os.ai.llm.defaults import DEFAULT_OPENAI_MODEL
 from copinance_os.ai.llm.providers.base import LLMProvider
 from copinance_os.ai.llm.streaming import LLMTextStreamEvent, TextStreamingMode
 from copinance_os.ai.llm.tool_loop_streaming import (
@@ -48,6 +49,12 @@ from copinance_os.domain.ports.tool_spec import ToolSpec
 from copinance_os.domain.ports.tools import Tool
 
 logger = structlog.get_logger(__name__)
+
+# Chat Completions lets these models call tools only with reasoning effort "none". They also get
+# `max_completion_tokens` (`max_tokens` is deprecated and some reasoning models reject it) and no
+# `temperature`, which OpenAI does not document as accepted. Every other model, including those
+# behind an OpenAI-compatible base URL, keeps the older parameters.
+_NO_REASONING_MODELS = frozenset({"gpt-6-luna"})
 
 
 def _make_json_serializable(obj: Any) -> Any:
@@ -148,7 +155,7 @@ class OpenAIProvider(LLMProvider):
         from copinance_os.ai.llm.config import LLMConfig
         from copinance_os.ai.llm.providers.factory import LLMProviderFactory
 
-        cfg = LLMConfig(provider="openai", api_key="...", model="gpt-4o-mini")
+        cfg = LLMConfig(provider="openai", api_key="...", model="gpt-6-luna")
         provider = LLMProviderFactory.create_provider("openai", llm_config=cfg)
         ```
     """
@@ -156,7 +163,7 @@ class OpenAIProvider(LLMProvider):
     def __init__(
         self,
         api_key: str | None = None,
-        model_name: str = "gpt-4o-mini",
+        model_name: str = DEFAULT_OPENAI_MODEL,
         base_url: str | None = None,
         temperature: float = 0.7,
         max_output_tokens: int | None = None,
@@ -203,6 +210,18 @@ class OpenAIProvider(LLMProvider):
         messages.append({"role": "user", "content": user_prompt})
         return messages
 
+    def _generation_kwargs(self, temperature: float, max_tokens: int | None) -> dict[str, Any]:
+        """Sampling and length parameters in the form the configured model accepts."""
+        if self._model_name in _NO_REASONING_MODELS:
+            kw: dict[str, Any] = {"reasoning_effort": "none"}
+            if max_tokens is not None:
+                kw["max_completion_tokens"] = max_tokens
+            return kw
+        kw = {"temperature": temperature}
+        if max_tokens is not None:
+            kw["max_tokens"] = max_tokens
+        return kw
+
     @override
     async def generate_text(
         self,
@@ -223,10 +242,8 @@ class OpenAIProvider(LLMProvider):
         create_kw: dict[str, Any] = {
             "model": self._model_name,
             "messages": messages,
-            "temperature": temp,
+            **self._generation_kwargs(temp, max_tok),
         }
-        if max_tok is not None:
-            create_kw["max_tokens"] = max_tok
 
         try:
             logger.debug(
@@ -280,11 +297,9 @@ class OpenAIProvider(LLMProvider):
         create_kw: dict[str, Any] = {
             "model": self._model_name,
             "messages": messages,
-            "temperature": temp,
             "stream": True,
+            **self._generation_kwargs(temp, max_tok),
         }
-        if max_tok is not None:
-            create_kw["max_tokens"] = max_tok
 
         stream = await self._client.chat.completions.create(**create_kw)
         async for chunk in stream:
@@ -308,16 +323,13 @@ class OpenAIProvider(LLMProvider):
         max_tokens: int | None,
         tools: list[dict[str, Any]],
     ) -> dict[str, Any]:
-        kw: dict[str, Any] = {
+        return {
             "model": self._model_name,
             "messages": messages,
-            "temperature": temperature,
             "tools": tools,
             "tool_choice": "auto",
+            **self._generation_kwargs(temperature, max_tokens),
         }
-        if max_tokens is not None:
-            kw["max_tokens"] = max_tokens
-        return kw
 
     async def _chat_turn_non_stream(
         self,

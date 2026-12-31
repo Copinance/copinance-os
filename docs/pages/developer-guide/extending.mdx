@@ -140,7 +140,7 @@ from copinance_os.infra.di import create_container
 from copinance_os.ai.llm.config import LLMConfig
 from dependency_injector import providers
 
-container = create_container(llm_config=LLMConfig(provider="gemini", api_key="...", model="gemini-1.5-pro"))
+container = create_container(llm_config=LLMConfig(provider="gemini", api_key="...", model="gemini-3.5-flash-lite"))
 container.llm_analyzer.override(
     providers.Singleton(MyCustomAnalyzer)
 )

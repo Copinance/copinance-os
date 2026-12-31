@@ -5,6 +5,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
+from copinance_os.ai.llm.defaults import DEFAULT_OLLAMA_MODEL
 from copinance_os.ai.llm.providers.base import LLMProvider
 from copinance_os.ai.llm.providers.ollama import OllamaProvider
 
@@ -60,7 +61,7 @@ class TestOllamaProvider:
             provider = OllamaProvider()
 
             assert provider._base_url == "http://localhost:11434"
-            assert provider._model_name == "llama2"
+            assert provider._model_name == DEFAULT_OLLAMA_MODEL
             assert provider._default_temperature == 0.7
             assert provider._default_max_output_tokens is None
             assert provider._client is mock_client
@@ -135,7 +136,7 @@ class TestOllamaProvider:
             mock_client.post.assert_called_once()
             call_args = mock_client.post.call_args
             assert call_args[0][0] == "/api/generate"
-            assert call_args[1]["json"]["model"] == "llama2"
+            assert call_args[1]["json"]["model"] == DEFAULT_OLLAMA_MODEL
             assert call_args[1]["json"]["prompt"] == "Test prompt"
 
     async def test_generate_text_with_system_prompt(self) -> None:

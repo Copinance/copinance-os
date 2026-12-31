@@ -59,6 +59,7 @@ except ImportError:
 # Alias for optional dependency (None when anthropic is not installed).
 anthropic: Any | None = _anthropic
 
+from copinance_os.ai.llm.defaults import DEFAULT_ANTHROPIC_MODEL
 from copinance_os.ai.llm.providers.base import LLMProvider
 from copinance_os.ai.llm.streaming import LLMTextStreamEvent, TextStreamingMode
 from copinance_os.ai.llm.tool_loop_streaming import (
@@ -169,7 +170,7 @@ class AnthropicProvider(LLMProvider):
     def __init__(
         self,
         api_key: str | None = None,
-        model_name: str = "claude-opus-5",
+        model_name: str = DEFAULT_ANTHROPIC_MODEL,
         temperature: float = 0.7,
         max_output_tokens: int | None = None,
         *,

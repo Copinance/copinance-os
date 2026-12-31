@@ -20,6 +20,7 @@ except ImportError:
     httpx = None  # type: ignore[assignment]
     HTTPStatusError = None
 
+from copinance_os.ai.llm.defaults import DEFAULT_OLLAMA_MODEL
 from copinance_os.ai.llm.providers.base import LLMProvider
 from copinance_os.ai.llm.streaming import LLMTextStreamEvent, TextStreamingMode
 from copinance_os.ai.llm.tool_loop_streaming import (
@@ -61,7 +62,7 @@ class OllamaProvider(LLMProvider):
         from copinance_os.ai.llm.providers import OllamaProvider
 
         # Direct instantiation
-        provider = OllamaProvider(base_url="http://localhost:11434", model_name="llama2")
+        provider = OllamaProvider(base_url="http://localhost:11434", model_name="llama3.2")
         response = await provider.generate_text("Analyze this instrument...")
 
         # Using LLMConfig (recommended for library integration)
@@ -71,7 +72,7 @@ class OllamaProvider(LLMProvider):
         llm_config = LLMConfig(
             provider="ollama",
             base_url="http://localhost:11434",
-            model="llama2"
+            model="llama3.2"
         )
         provider = LLMProviderFactory.create_provider("ollama", llm_config=llm_config)
         ```
@@ -80,7 +81,7 @@ class OllamaProvider(LLMProvider):
     def __init__(
         self,
         base_url: str = "http://localhost:11434",
-        model_name: str = "llama2",
+        model_name: str = DEFAULT_OLLAMA_MODEL,
         temperature: float = 0.7,
         max_output_tokens: int | None = None,
         *,
@@ -91,7 +92,7 @@ class OllamaProvider(LLMProvider):
 
         Args:
             base_url: Ollama API base URL (default: "http://localhost:11434")
-            model_name: Ollama model to use (default: "llama2")
+            model_name: Ollama model to use (default: ``DEFAULT_OLLAMA_MODEL``)
             temperature: Default temperature for generation
             max_output_tokens: Default max output tokens
             text_streaming_mode: Default mode for :meth:`generate_text_stream`
@@ -325,7 +326,7 @@ class OllamaProvider(LLMProvider):
         """Get the model name being used by this provider.
 
         Returns:
-            Model name (e.g., "llama2") or None if not configured
+            Model name (e.g., "llama3.2") or None if not configured
         """
         return self._model_name
 

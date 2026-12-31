@@ -27,10 +27,10 @@ COPINANCEOS_GEMINI_API_KEY=your-api-key-here
 2. Set in `.env`: `COPINANCEOS_GEMINI_API_KEY=your-key`
 3. Verify: `copinance analyze equity AAPL --question "What is the current price?"`
 
-**Model selection (optional):** If `COPINANCEOS_GEMINI_MODEL` is unset, the loader uses **`gemini-1.5-pro`**. Set a different id when you want speed or a newer snapshot:
+**Model selection (optional):** If `COPINANCEOS_GEMINI_MODEL` is unset, the loader uses **`gemini-3.5-flash-lite`**. Set the variable to pin that model or to use another [current Gemini model](https://aistudio.google.com/docs/models) that supports function calling:
 
 ```bash
-COPINANCEOS_GEMINI_MODEL=gemini-2.5-flash
+COPINANCEOS_GEMINI_MODEL=gemini-3.5-flash-lite
 ```
 
 **Text streaming (CLI):** For question-driven runs, pass **`--stream`** on the **`analyze`** group (before the subcommand) or **`--stream`** on generic research (`copinance --stream "…"`). **`--json`** disables streaming. Output prints to stdout as tokens arrive; run metadata and saved JSON still appear after. See [Using as a Library — LLM text streaming](library#llm-text-streaming-library--llmprovider) for **`LLMConfig`** and programmatic use.
@@ -42,11 +42,14 @@ COPINANCEOS_GEMINI_MODEL=gemini-2.5-flash
 ```bash
 COPINANCEOS_LLM_PROVIDER=openai
 COPINANCEOS_OPENAI_API_KEY=sk-...
-COPINANCEOS_OPENAI_MODEL=gpt-4o-mini
+# Optional; code default if unset is gpt-6-luna
+# COPINANCEOS_OPENAI_MODEL=gpt-6-luna
 # Optional — custom / enterprise endpoint:
 # COPINANCEOS_OPENAI_BASE_URL=https://api.openai.com/v1
 ```
 3. Verify: `copinance analyze equity AAPL --question "What is the current price?"`
+
+`gpt-6-luna` is asked with reasoning effort `none`, the only setting with which it can call tools through Chat Completions, and without a temperature, so `COPINANCEOS_LLM_TEMPERATURE` has no effect on it. Some larger OpenAI models cannot call tools through Chat Completions at all, so check a model's page before you choose it.
 
 ### Anthropic (Cloud)
 
@@ -66,7 +69,7 @@ The Anthropic adapter uses native tool use. Plain **`generate_text_stream`** is 
 
 ### Ollama (Local)
 
-1. Install from [ollama.ai](https://ollama.ai) and run `ollama pull` for a model you have locally (e.g. `llama3.2` or `llama3.1`).
+1. Install from [ollama.ai](https://ollama.ai) and run `ollama pull` for a model you have locally (e.g. `llama3.2`, the default if `COPINANCEOS_OLLAMA_MODEL` is unset, or `llama3.1`). Question-driven analysis needs a model tagged **tools** in the Ollama library.
 2. Set in `.env`:
 ```bash
 COPINANCEOS_LLM_PROVIDER=ollama
@@ -178,8 +181,8 @@ If you skip `configure_logging`, third-party defaults may apply; Copinance logge
 ```bash
 COPINANCEOS_LLM_PROVIDER=gemini
 COPINANCEOS_GEMINI_API_KEY=AIzaSy...your-key
-# Optional — omit to use gemini-1.5-pro
-# COPINANCEOS_GEMINI_MODEL=gemini-2.5-flash
+# Optional — omit to use gemini-3.5-flash-lite
+# COPINANCEOS_GEMINI_MODEL=gemini-3.5-flash-lite
 COPINANCEOS_FRED_API_KEY=your-fred-key
 # Optional — SEC/EDGAR (edgartools); override default identity for production
 # EDGAR_IDENTITY="Your Name you@company.com"
@@ -194,7 +197,7 @@ COPINANCEOS_STORAGE_PATH=.copinance
 ```bash
 COPINANCEOS_LLM_PROVIDER=openai
 COPINANCEOS_OPENAI_API_KEY=sk-...
-COPINANCEOS_OPENAI_MODEL=gpt-4o-mini
+COPINANCEOS_OPENAI_MODEL=gpt-6-luna
 COPINANCEOS_STORAGE_TYPE=file
 COPINANCEOS_STORAGE_PATH=.copinance
 # Optional — logging (see Logging section)
@@ -243,7 +246,7 @@ Never commit `.env`. Add to `.gitignore`:
 
 When using Copinance OS as a **library**, pass config into `create_container()` for LLM, FRED, storage, and cache. **`Settings`** still loads **`COPINANCEOS_*`** from the environment (and `.env`) if you use **`get_settings()`**—for example for logging—so env is not “CLI-only” for every knob.
 
-- **LLMConfig**: Required for question-driven analysis. Example: `create_container(llm_config=LLMConfig(provider="gemini", api_key="...", model="gemini-1.5-pro"))`.
+- **LLMConfig**: Required for question-driven analysis. Example: `create_container(llm_config=LLMConfig(provider="gemini", api_key="...", model="gemini-3.5-flash-lite"))`.
 - **FRED**: Optional. `create_container(..., fred_api_key="your-key")`.
 - **Storage**: Library containers already use process memory by default and do not read `COPINANCEOS_STORAGE_TYPE`. Opt into persistence with `create_container(storage_type="file", storage_path="...")` or inject `storage_backend`. See [Storage and Persistence](library#storage-and-persistence).
 - **Cache**: Library containers use a no-op cache by default and do not read `COPINANCEOS_CACHE_ENABLED`. Inject an explicit memory, file, or shared `CacheManager` when caching is useful.
