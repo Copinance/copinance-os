@@ -2,6 +2,7 @@
 
 import structlog
 
+from copinance_os.ai.llm.defaults import DEFAULT_GEMINI_MODEL
 from copinance_os.ai.llm.providers.base import LLMProvider
 from copinance_os.ai.llm.providers.gemini import GeminiProvider
 from copinance_os.domain.ports.analyzers import LLMAnalyzer
@@ -53,7 +54,7 @@ class GeminiLLMAnalyzer(LLMAnalyzerImpl):
     def __init__(
         self,
         api_key: str | None = None,
-        model_name: str = "gemini-1.5-pro",
+        model_name: str = DEFAULT_GEMINI_MODEL,
         temperature: float = 0.7,
         max_output_tokens: int | None = None,
     ) -> None:
@@ -61,9 +62,8 @@ class GeminiLLMAnalyzer(LLMAnalyzerImpl):
 
         Args:
             api_key: Gemini API key. Required for cloud usage.
-            model_name: Gemini model to use (default: "gemini-1.5-pro")
-                       Options: gemini-2.5-flash, gemini-1.5-pro, gemini-1.5-flash, gemini-pro
-                       All support function calling for question-driven analysis
+            model_name: Gemini model to use (default: ``DEFAULT_GEMINI_MODEL``)
+                       Must support function calling for question-driven analysis
             temperature: Default temperature for generation (0.0-1.0)
             max_output_tokens: Default max output tokens. If None, uses provider default.
 

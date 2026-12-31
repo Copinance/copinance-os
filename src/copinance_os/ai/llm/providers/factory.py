@@ -5,6 +5,12 @@ from typing import Any
 import structlog
 
 from copinance_os.ai.llm.config import LLMConfig
+from copinance_os.ai.llm.defaults import (
+    DEFAULT_ANTHROPIC_MODEL,
+    DEFAULT_GEMINI_MODEL,
+    DEFAULT_OLLAMA_MODEL,
+    DEFAULT_OPENAI_MODEL,
+)
 from copinance_os.ai.llm.providers.anthropic import AnthropicProvider
 from copinance_os.ai.llm.providers.base import LLMProvider
 from copinance_os.ai.llm.providers.gemini import GeminiProvider
@@ -80,7 +86,7 @@ class LLMProviderFactory:
         if provider_name_lower == "gemini":
             return GeminiProvider(
                 api_key=api_key,
-                model_name=model_name or "gemini-1.5-pro",
+                model_name=model_name or DEFAULT_GEMINI_MODEL,
                 temperature=temperature or 0.7,
                 max_output_tokens=max_output_tokens,
                 text_streaming_mode=resolved_streaming,
@@ -90,7 +96,7 @@ class LLMProviderFactory:
         elif provider_name_lower == "ollama":
             return OllamaProvider(
                 base_url=base_url or "http://localhost:11434",
-                model_name=model_name or "llama2",
+                model_name=model_name or DEFAULT_OLLAMA_MODEL,
                 temperature=temperature or 0.7,
                 max_output_tokens=max_output_tokens,
                 text_streaming_mode=resolved_streaming,
@@ -100,7 +106,7 @@ class LLMProviderFactory:
         elif provider_name_lower == "openai":
             return OpenAIProvider(
                 api_key=api_key,
-                model_name=model_name or "gpt-4o-mini",
+                model_name=model_name or DEFAULT_OPENAI_MODEL,
                 base_url=base_url,
                 temperature=temperature or 0.7,
                 max_output_tokens=max_output_tokens,
@@ -111,7 +117,7 @@ class LLMProviderFactory:
         elif provider_name_lower == "anthropic":
             return AnthropicProvider(
                 api_key=api_key,
-                model_name=model_name or "claude-opus-5",
+                model_name=model_name or DEFAULT_ANTHROPIC_MODEL,
                 temperature=temperature or 0.7,
                 max_output_tokens=max_output_tokens,
                 text_streaming_mode=resolved_streaming,

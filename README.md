@@ -116,15 +116,15 @@ Question-driven analysis (`--question`, natural-language root) requires an LLM b
 ```bash
 COPINANCEOS_LLM_PROVIDER=gemini
 COPINANCEOS_GEMINI_API_KEY=your-key   # from https://aistudio.google.com
-# Optional; code default if unset is gemini-1.5-pro
-# COPINANCEOS_GEMINI_MODEL=gemini-2.5-flash
+# Optional; code default if unset is gemini-3.5-flash-lite
+# COPINANCEOS_GEMINI_MODEL=gemini-3.5-flash-lite
 ```
 
 **OpenAI:**
 ```bash
 COPINANCEOS_LLM_PROVIDER=openai
 COPINANCEOS_OPENAI_API_KEY=sk-...
-COPINANCEOS_OPENAI_MODEL=gpt-4o-mini
+COPINANCEOS_OPENAI_MODEL=gpt-6-luna
 ```
 
 **Anthropic:**

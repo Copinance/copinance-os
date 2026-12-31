@@ -98,7 +98,7 @@ async def main():
     llm_config = LLMConfig(
         provider="gemini",
         api_key="your-gemini-api-key",
-        model="gemini-1.5-pro",
+        model="gemini-3.5-flash-lite",
     )
     container = create_container(llm_config=llm_config)
 
@@ -136,7 +136,7 @@ from copinance_os.infra.di import create_container
 from copinance_os.ai.llm.config import LLMConfig
 
 container = create_container(
-    llm_config=LLMConfig(provider="gemini", api_key="...", model="gemini-1.5-pro"),
+    llm_config=LLMConfig(provider="gemini", api_key="...", model="gemini-3.5-flash-lite"),
     fred_api_key="your-fred-api-key",  # optional; for macro data
     load_from_env=False,               # default: do not read LLM config from env
     prompt_templates=None,             # optional; see Prompt templates below
@@ -189,7 +189,7 @@ from copinance_os.ai.llm.config import LLMConfig
 llm_config = LLMConfig(
     provider="gemini",            # "gemini" | "openai" | "anthropic" | "ollama"
     api_key="your-api-key",       # required for Gemini, OpenAI, and Anthropic; optional for Ollama
-    model="gemini-1.5-pro",       # optional; provider default if omitted
+    model="gemini-3.5-flash-lite",       # optional; provider default if omitted
     temperature=0.7,
     max_tokens=4096,
     base_url=None,                # Ollama base URL, or optional OpenAI-compatible API base
@@ -337,7 +337,7 @@ prompt_templates = {
 }
 
 container = create_container(
-    llm_config=LLMConfig(provider="gemini", api_key="...", model="gemini-1.5-pro"),
+    llm_config=LLMConfig(provider="gemini", api_key="...", model="gemini-3.5-flash-lite"),
     prompt_templates=prompt_templates,
 )
 ```
@@ -1074,7 +1074,7 @@ async def main():
     llm_config = LLMConfig(
         provider="gemini",
         api_key="your-api-key",
-        model="gemini-1.5-pro",
+        model="gemini-3.5-flash-lite",
     )
     container = create_container(
         llm_config=llm_config,

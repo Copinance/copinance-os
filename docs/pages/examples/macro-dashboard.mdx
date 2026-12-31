@@ -101,7 +101,7 @@ from copinance_os.domain.models.market import MarketType
 
 async def macro_dashboard():
     container = create_container(
-        llm_config=LLMConfig(provider="gemini", api_key="your-key", model="gemini-1.5-pro"),
+        llm_config=LLMConfig(provider="gemini", api_key="your-key", model="gemini-3.5-flash-lite"),
         fred_api_key="your-fred-key",  # recommended
     )
     orchestrator = container.research_orchestrator()

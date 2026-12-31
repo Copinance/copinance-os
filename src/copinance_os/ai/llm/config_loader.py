@@ -8,6 +8,12 @@ import os
 from typing import Any
 
 from copinance_os.ai.llm.config import LLMConfig
+from copinance_os.ai.llm.defaults import (
+    DEFAULT_ANTHROPIC_MODEL,
+    DEFAULT_GEMINI_MODEL,
+    DEFAULT_OLLAMA_MODEL,
+    DEFAULT_OPENAI_MODEL,
+)
 
 
 def load_llm_config_from_env() -> LLMConfig | None:
@@ -59,17 +65,17 @@ def load_llm_config_from_env() -> LLMConfig | None:
 
     if provider_lower == "gemini":
         api_key = os.getenv("COPINANCEOS_GEMINI_API_KEY")
-        model = os.getenv("COPINANCEOS_GEMINI_MODEL", "gemini-1.5-pro")
+        model = os.getenv("COPINANCEOS_GEMINI_MODEL", DEFAULT_GEMINI_MODEL)
     elif provider_lower == "openai":
         api_key = os.getenv("COPINANCEOS_OPENAI_API_KEY")
-        model = os.getenv("COPINANCEOS_OPENAI_MODEL", "gpt-4")
+        model = os.getenv("COPINANCEOS_OPENAI_MODEL", DEFAULT_OPENAI_MODEL)
         base_url = os.getenv("COPINANCEOS_OPENAI_BASE_URL")
     elif provider_lower == "ollama":
         base_url = os.getenv("COPINANCEOS_OLLAMA_BASE_URL", "http://localhost:11434")
-        model = os.getenv("COPINANCEOS_OLLAMA_MODEL", "llama2")
+        model = os.getenv("COPINANCEOS_OLLAMA_MODEL", DEFAULT_OLLAMA_MODEL)
     elif provider_lower == "anthropic":
         api_key = os.getenv("COPINANCEOS_ANTHROPIC_API_KEY")
-        model = os.getenv("COPINANCEOS_ANTHROPIC_MODEL", "claude-opus-5")
+        model = os.getenv("COPINANCEOS_ANTHROPIC_MODEL", DEFAULT_ANTHROPIC_MODEL)
 
     # Parse execution_type:provider mapping
     execution_type_providers: dict[str, str] = {}

@@ -6,6 +6,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
+from copinance_os.ai.llm.defaults import DEFAULT_GEMINI_MODEL
 from copinance_os.ai.llm.providers.base import LLMProvider
 from copinance_os.ai.llm.providers.gemini import (
     GeminiProvider,
@@ -43,11 +44,14 @@ class TestGeminiProvider:
     def test_initialization_with_api_key(self) -> None:
         """Test provider initialization with API key."""
         provider = GeminiProvider(
-            api_key="test-api-key", model_name="gemini-pro", temperature=0.8, max_output_tokens=500
+            api_key="test-api-key",
+            model_name="gemini-3.8-flash",
+            temperature=0.8,
+            max_output_tokens=500,
         )
 
         assert provider._api_key == "test-api-key"
-        assert provider._model_name == "gemini-pro"
+        assert provider._model_name == "gemini-3.8-flash"
         assert provider._default_temperature == 0.8
         assert provider._default_max_output_tokens == 500
 
@@ -420,7 +424,7 @@ class TestGeminiProvider:
         provider = GeminiProvider(api_key="test-key")
 
         assert provider._api_key == "test-key"
-        assert provider._model_name == "gemini-1.5-pro"
+        assert provider._model_name == DEFAULT_GEMINI_MODEL
         assert provider._default_temperature == 0.7
         assert provider._default_max_output_tokens is None
 

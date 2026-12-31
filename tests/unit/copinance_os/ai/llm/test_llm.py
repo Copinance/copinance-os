@@ -4,6 +4,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
+from copinance_os.ai.llm.defaults import DEFAULT_GEMINI_MODEL
 from copinance_os.ai.llm.llm_analyzer import GeminiLLMAnalyzer, LLMAnalyzerImpl
 from copinance_os.ai.llm.providers.base import LLMProvider
 
@@ -37,7 +38,7 @@ class TestGeminiLLMAnalyzer:
 
         mock_gemini_provider_class.assert_called_once_with(
             api_key=None,
-            model_name="gemini-1.5-pro",
+            model_name=DEFAULT_GEMINI_MODEL,
             temperature=0.7,
             max_output_tokens=None,
         )
@@ -54,14 +55,14 @@ class TestGeminiLLMAnalyzer:
 
         analyzer = GeminiLLMAnalyzer(
             api_key="test-key",
-            model_name="gemini-1.5-pro",
+            model_name="gemini-3.8-flash",
             temperature=0.5,
             max_output_tokens=1000,
         )
 
         mock_gemini_provider_class.assert_called_once_with(
             api_key="test-key",
-            model_name="gemini-1.5-pro",
+            model_name="gemini-3.8-flash",
             temperature=0.5,
             max_output_tokens=1000,
         )

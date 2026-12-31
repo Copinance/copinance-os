@@ -108,7 +108,7 @@ class Container(containers.DeclarativeContainer):
         llm_config = LLMConfig(
             provider="gemini",
             api_key="your-api-key",
-            model="gemini-1.5-pro"
+            model="gemini-3.5-flash-lite"
         )
         container = create_container(llm_config=llm_config)
 

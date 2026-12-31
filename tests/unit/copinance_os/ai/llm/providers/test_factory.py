@@ -5,6 +5,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from copinance_os.ai.llm.config import LLMConfig
+from copinance_os.ai.llm.defaults import DEFAULT_GEMINI_MODEL, DEFAULT_OPENAI_MODEL
 from copinance_os.ai.llm.providers.factory import LLMProviderFactory
 from copinance_os.ai.llm.providers.gemini import GeminiProvider
 from copinance_os.ai.llm.providers.ollama import OllamaProvider
@@ -114,7 +115,7 @@ class TestLLMProviderFactory:
 
         assert isinstance(provider, OpenAIProvider)
         assert provider._api_key == "sk-test"
-        assert provider._model_name == "gpt-4o-mini"
+        assert provider._model_name == DEFAULT_OPENAI_MODEL
 
     def test_create_provider_openai_with_overrides(self) -> None:
         """OpenAI provider respects config model and base_url."""
@@ -146,7 +147,7 @@ class TestLLMProviderFactory:
 
         assert isinstance(provider, GeminiProvider)
         # Should use default model when no config provided
-        assert provider._model_name == "gemini-1.5-pro"
+        assert provider._model_name == DEFAULT_GEMINI_MODEL
 
     def test_get_provider_for_execution_type_with_mapping(self) -> None:
         """Test getting provider for execution type with mapping configured."""
