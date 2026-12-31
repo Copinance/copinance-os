@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Yahoo fundamentals — total revenue**: Yahoo stopped returning total revenue in its statements, which also left the margins empty. It is now gross profit plus cost of revenue, and the statement's metadata says so. When either is missing, as for banks, revenue stays `null`.
 - **LLM provider per analysis**: A provider named in `COPINANCEOS_LLM_PROVIDERS` uses its own key, model and URL. It was given those of the main provider, so the main provider's API key went to another company and the request failed. Library callers give the other provider's settings in the new `LLMConfig.additional_providers`; without them it gets its default model and no key.
 
 ### Changed
