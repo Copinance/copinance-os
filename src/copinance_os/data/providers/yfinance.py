@@ -1331,16 +1331,36 @@ class YFinanceFundamentalProvider(FundamentalDataProvider):
                         else:
                             income_row_dict[idx] = value
 
+                    total_revenue = self._safe_decimal(
+                        income_row_dict.get("Total Revenue") or income_row_dict.get("Revenue")
+                    )
+                    cost_of_revenue = self._safe_decimal(
+                        income_row_dict.get("Cost Of Revenue")
+                        or income_row_dict.get("Cost of Revenue")
+                    )
+                    gross_profit = self._safe_decimal(income_row_dict.get("Gross Profit"))
+                    income_metadata = {
+                        "provider": self._provider_name,
+                        "period_type": period_type,
+                        "data_source": "yfinance",
+                        "fiscal_year": str(period.fiscal_year),
+                    }
+                    # Yahoo can leave out Total Revenue. Its Operating Revenue is no substitute:
+                    # for some companies it also counts investment gains. Without both parts of
+                    # the sum, revenue stays unknown.
+                    if (
+                        total_revenue is None
+                        and gross_profit is not None
+                        and cost_of_revenue is not None
+                    ):
+                        total_revenue = gross_profit + cost_of_revenue
+                        income_metadata["total_revenue_source"] = "gross_profit + cost_of_revenue"
+
                     income = IncomeStatement(
                         period=period,
-                        total_revenue=self._safe_decimal(
-                            income_row_dict.get("Total Revenue") or income_row_dict.get("Revenue")
-                        ),
-                        cost_of_revenue=self._safe_decimal(
-                            income_row_dict.get("Cost Of Revenue")
-                            or income_row_dict.get("Cost of Revenue")
-                        ),
-                        gross_profit=self._safe_decimal(income_row_dict.get("Gross Profit")),
+                        total_revenue=total_revenue,
+                        cost_of_revenue=cost_of_revenue,
+                        gross_profit=gross_profit,
                         operating_expenses=self._safe_decimal(
                             income_row_dict.get("Operating Expense")
                             or income_row_dict.get("Operating Expenses")
@@ -1374,12 +1394,7 @@ class YFinanceFundamentalProvider(FundamentalDataProvider):
                         diluted_shares=self._safe_int(
                             income_row_dict.get("Diluted Average Shares")
                         ),
-                        metadata={
-                            "provider": self._provider_name,
-                            "period_type": period_type,
-                            "data_source": "yfinance",
-                            "fiscal_year": str(period.fiscal_year),
-                        },
+                        metadata=income_metadata,
                     )
                     income_statements.append(income)
 
